@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Search, MapPin, Globe, Building, Wifi, Info, Sun, Moon, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -50,18 +49,18 @@ const Index = () => {
     }
   }, []);
 
-  // Generate random bubbles
+  // Generate random bubbles with proper random movement
   useEffect(() => {
     const generateBubbles = () => {
       const newBubbles: Bubble[] = [];
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 15; i++) {
         newBubbles.push({
           id: i,
           x: Math.random() * 100,
           y: Math.random() * 100,
           size: Math.random() * 60 + 20,
-          duration: Math.random() * 20 + 15,
-          delay: Math.random() * 5,
+          duration: Math.random() * 15 + 10, // 10-25 seconds
+          delay: Math.random() * 8, // 0-8 seconds delay
         });
       }
       setBubbles(newBubbles);
@@ -142,7 +141,7 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 text-slate-900 dark:text-slate-100 transition-colors duration-500 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 text-slate-900 dark:text-slate-100 transition-colors duration-500 relative overflow-hidden flex flex-col">
       {/* Animated Background Bubbles */}
       <div className="absolute inset-0 overflow-hidden">
         {bubbles.map((bubble) => (
@@ -156,10 +155,23 @@ const Index = () => {
               top: `${bubble.y}%`,
             }}
             animate={{
-              x: [0, Math.random() * 200 - 100, Math.random() * 200 - 100, 0],
-              y: [0, Math.random() * 200 - 100, Math.random() * 200 - 100, 0],
-              scale: [1, 1.2, 0.8, 1],
-              opacity: [0.3, 0.6, 0.4, 0.3],
+              x: [
+                0, 
+                Math.random() * 400 - 200, 
+                Math.random() * 300 - 150, 
+                Math.random() * 200 - 100,
+                0
+              ],
+              y: [
+                0, 
+                Math.random() * 400 - 200, 
+                Math.random() * 300 - 150, 
+                Math.random() * 200 - 100,
+                0
+              ],
+              scale: [1, 1.4, 0.6, 1.2, 1],
+              opacity: [0.3, 0.7, 0.4, 0.6, 0.3],
+              rotate: [0, 180, 360, 540, 720],
             }}
             transition={{
               duration: bubble.duration,
@@ -186,7 +198,7 @@ const Index = () => {
             <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-400 bg-clip-text text-transparent">
               IP Intel Discover
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Advanced Network Intelligence</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">Find Information About An IP Address</p>
           </div>
         </motion.div>
         
@@ -209,7 +221,7 @@ const Index = () => {
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 container mx-auto px-6 py-12">
+      <main className="relative z-10 container mx-auto px-6 py-12 flex-grow">
         <div className="max-w-4xl mx-auto">
           {/* Search Section */}
           <motion.div
@@ -400,7 +412,14 @@ const Index = () => {
       <footer className="relative z-10 mt-auto border-t border-slate-200/50 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-6 text-center">
         <p className="text-slate-600 dark:text-slate-400 text-sm">
           © 2025 IP Intel Discover | Created by{' '}
-          <span className="text-cyan-600 dark:text-cyan-400 font-medium">Daniel Favour Dohou</span> | 
+          <a 
+            href="https://dohoudanielfavour.vercel.app" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="text-cyan-600 dark:text-cyan-400 font-medium hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-200 underline"
+          >
+            Daniel Favour Dohou
+          </a> | 
           Built with ❤️‍🔥 using modern web technologies
         </p>
       </footer>
