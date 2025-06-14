@@ -252,7 +252,7 @@ const Index = () => {
       </div>
 
       {/* Header */}
-      <header className="relative z-10 flex justify-between items-center p-6 border-b border-slate-200/50 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm">
+      <header className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 sm:p-6 border-b border-slate-200/50 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm gap-4 sm:gap-0">
         <motion.div 
           className="flex items-center space-x-3"
           initial={{ opacity: 0, x: -20 }}
@@ -260,13 +260,13 @@ const Index = () => {
           transition={{ duration: 0.5 }}
         >
           <div className="p-2 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg shadow-lg">
-            <Globe className="w-6 h-6 text-white" />
+            <Globe className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-400 bg-clip-text text-transparent">
+            <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-400 bg-clip-text text-transparent">
               IP Intel Discover
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Find Information About An IP Address</p>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Find Information About An IP Address</p>
           </div>
         </motion.div>
         
@@ -289,27 +289,27 @@ const Index = () => {
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 container mx-auto px-6 py-12 flex-grow">
-        <div className="max-w-4xl mx-auto">
+      <main className="relative z-10 container mx-auto px-4 sm:px-6 py-6 sm:py-12 flex-grow">
+        <div className="max-w-7xl mx-auto">
           {/* Search Section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg mb-8 shadow-xl">
-              <CardHeader className="text-center">
-                <CardTitle className="text-3xl font-bold mb-2">
+            <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg mb-6 sm:mb-8 shadow-xl">
+              <CardHeader className="text-center p-4 sm:p-6">
+                <CardTitle className="text-2xl sm:text-3xl font-bold mb-2">
                   <span className="bg-gradient-to-r from-cyan-600 via-blue-600 to-teal-600 dark:from-cyan-400 dark:via-blue-400 dark:to-teal-400 bg-clip-text text-transparent">
                     Network Intelligence Discovery
                   </span>
                 </CardTitle>
-                <p className="text-slate-600 dark:text-slate-300">
+                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 px-2">
                   Enter an IP address or domain to reveal comprehensive network information
                 </p>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex space-x-2">
+              <CardContent className="space-y-4 p-4 sm:p-6 pt-0">
+                <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
                     <Input
@@ -318,13 +318,13 @@ const Index = () => {
                       value={ipInput}
                       onChange={(e) => setIpInput(e.target.value)}
                       onKeyPress={handleKeyPress}
-                      className="pl-10 bg-slate-50/80 dark:bg-slate-700/80 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:border-cyan-500 dark:focus:border-cyan-400"
+                      className="pl-10 h-12 sm:h-10 text-base sm:text-sm bg-slate-50/80 dark:bg-slate-700/80 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:border-cyan-500 dark:focus:border-cyan-400"
                     />
                   </div>
                   <Button
                     onClick={lookupIP}
                     disabled={isLoading}
-                    className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 dark:from-cyan-600 dark:to-blue-700 dark:hover:from-cyan-700 dark:hover:to-blue-800 min-w-[120px] shadow-lg"
+                    className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 dark:from-cyan-600 dark:to-blue-700 dark:hover:from-cyan-700 dark:hover:to-blue-800 h-12 sm:h-10 px-6 sm:min-w-[120px] shadow-lg text-base sm:text-sm"
                   >
                     {isLoading ? (
                       <>
@@ -351,44 +351,44 @@ const Index = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.5 }}
-                className="space-y-6"
+                className="space-y-4 sm:space-y-6"
               >
                 {/* Header Info */}
                 <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg shadow-xl">
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="flex items-center space-x-2">
+                  <CardHeader className="p-4 sm:p-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <CardTitle className="flex items-center space-x-2 text-lg sm:text-xl">
                         <Info className="w-5 h-5 text-cyan-500" />
                         <span>Analysis Results</span>
                       </CardTitle>
-                      <Badge variant="outline" className="border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20">
+                      <Badge variant="outline" className="border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 w-fit">
                         Active
                       </Badge>
                     </div>
                   </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
+                  <CardContent className="p-4 sm:p-6 pt-0">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                      <div className="space-y-2">
                         <p className="text-sm text-slate-500 dark:text-slate-400">Query Input</p>
-                        <div className="flex items-center space-x-2">
-                          <p className="text-lg font-mono text-cyan-600 dark:text-cyan-400">{inputUsed}</p>
+                        <div className="flex flex-col sm:flex-row sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+                          <p className="text-base sm:text-lg font-mono text-cyan-600 dark:text-cyan-400 break-all">{inputUsed}</p>
                           {resolvedFromDomain && (
-                            <Badge variant="secondary" className="text-xs">
+                            <Badge variant="secondary" className="text-xs w-fit">
                               Domain
                             </Badge>
                           )}
                         </div>
                       </div>
-                      <div>
+                      <div className="space-y-2">
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                           {resolvedFromDomain ? 'Resolved IP' : 'IP Address'}
                         </p>
-                        <p className="text-lg font-mono text-blue-600 dark:text-blue-400">{ipData.ip}</p>
+                        <p className="text-base sm:text-lg font-mono text-blue-600 dark:text-blue-400 break-all">{ipData.ip}</p>
                       </div>
                     </div>
                     {resolvedFromDomain && (
                       <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                        <p className="text-sm text-blue-700 dark:text-blue-300">
+                        <p className="text-sm text-blue-700 dark:text-blue-300 break-words">
                           <Globe className="w-4 h-4 inline mr-1" />
                           Domain "{resolvedFromDomain}" successfully resolved to IP address {ipData.ip}
                         </p>
@@ -398,37 +398,37 @@ const Index = () => {
                 </Card>
 
                 {/* Detailed Information Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
                   {/* Location Card */}
                   <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.4, delay: 0.1 }}
                   >
-                    <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg hover:bg-white/90 dark:hover:bg-slate-800/90 transition-all duration-300 shadow-lg hover:shadow-xl">
-                      <CardHeader className="pb-3">
-                        <CardTitle className="flex items-center space-x-2 text-lg">
+                    <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg hover:bg-white/90 dark:hover:bg-slate-800/90 transition-all duration-300 shadow-lg hover:shadow-xl h-full">
+                      <CardHeader className="pb-3 p-4 sm:p-6">
+                        <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
                           <MapPin className="w-5 h-5 text-emerald-500" />
                           <span>Location</span>
                         </CardTitle>
                       </CardHeader>
-                      <CardContent className="space-y-3">
-                        <div>
+                      <CardContent className="space-y-4 p-4 sm:p-6 pt-0">
+                        <div className="space-y-1">
                           <p className="text-sm text-slate-500 dark:text-slate-400">City</p>
-                          <p className="text-slate-900 dark:text-slate-100">{ipData.city || 'N/A'}</p>
+                          <p className="text-sm sm:text-base text-slate-900 dark:text-slate-100 break-words">{ipData.city || 'N/A'}</p>
                         </div>
-                        <div>
+                        <div className="space-y-1">
                           <p className="text-sm text-slate-500 dark:text-slate-400">Region</p>
-                          <p className="text-slate-900 dark:text-slate-100">{ipData.region || 'N/A'}</p>
+                          <p className="text-sm sm:text-base text-slate-900 dark:text-slate-100 break-words">{ipData.region || 'N/A'}</p>
                         </div>
-                        <div>
+                        <div className="space-y-1">
                           <p className="text-sm text-slate-500 dark:text-slate-400">Country</p>
-                          <p className="text-slate-900 dark:text-slate-100">{ipData.country || 'N/A'}</p>
+                          <p className="text-sm sm:text-base text-slate-900 dark:text-slate-100 break-words">{ipData.country || 'N/A'}</p>
                         </div>
                         {ipData.postal && (
-                          <div>
+                          <div className="space-y-1">
                             <p className="text-sm text-slate-500 dark:text-slate-400">Postal Code</p>
-                            <p className="text-slate-900 dark:text-slate-100">{ipData.postal}</p>
+                            <p className="text-sm sm:text-base text-slate-900 dark:text-slate-100">{ipData.postal}</p>
                           </div>
                         )}
                       </CardContent>
@@ -441,22 +441,22 @@ const Index = () => {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.4, delay: 0.2 }}
                   >
-                    <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg hover:bg-white/90 dark:hover:bg-slate-800/90 transition-all duration-300 shadow-lg hover:shadow-xl">
-                      <CardHeader className="pb-3">
-                        <CardTitle className="flex items-center space-x-2 text-lg">
+                    <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg hover:bg-white/90 dark:hover:bg-slate-800/90 transition-all duration-300 shadow-lg hover:shadow-xl h-full">
+                      <CardHeader className="pb-3 p-4 sm:p-6">
+                        <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
                           <Wifi className="w-5 h-5 text-blue-500" />
                           <span>Network</span>
                         </CardTitle>
                       </CardHeader>
-                      <CardContent className="space-y-3">
-                        <div>
+                      <CardContent className="space-y-4 p-4 sm:p-6 pt-0">
+                        <div className="space-y-1">
                           <p className="text-sm text-slate-500 dark:text-slate-400">Organization</p>
-                          <p className="text-slate-900 dark:text-slate-100 text-sm">{ipData.org || 'N/A'}</p>
+                          <p className="text-sm text-slate-900 dark:text-slate-100 break-words leading-relaxed">{ipData.org || 'N/A'}</p>
                         </div>
                         {ipData.timezone && (
-                          <div>
+                          <div className="space-y-1">
                             <p className="text-sm text-slate-500 dark:text-slate-400">Timezone</p>
-                            <p className="text-slate-900 dark:text-slate-100">{ipData.timezone}</p>
+                            <p className="text-sm sm:text-base text-slate-900 dark:text-slate-100">{ipData.timezone}</p>
                           </div>
                         )}
                       </CardContent>
@@ -469,17 +469,17 @@ const Index = () => {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.4, delay: 0.3 }}
                   >
-                    <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg hover:bg-white/90 dark:hover:bg-slate-800/90 transition-all duration-300 shadow-lg hover:shadow-xl md:col-span-2 lg:col-span-1">
-                      <CardHeader className="pb-3">
-                        <CardTitle className="flex items-center space-x-2 text-lg">
+                    <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg hover:bg-white/90 dark:hover:bg-slate-800/90 transition-all duration-300 shadow-lg hover:shadow-xl md:col-span-2 xl:col-span-1 h-full">
+                      <CardHeader className="pb-3 p-4 sm:p-6">
+                        <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
                           <Globe className="w-5 h-5 text-teal-500" />
                           <span>Coordinates</span>
                         </CardTitle>
                       </CardHeader>
-                      <CardContent>
-                        <div>
+                      <CardContent className="p-4 sm:p-6 pt-0">
+                        <div className="space-y-1">
                           <p className="text-sm text-slate-500 dark:text-slate-400">Latitude/Longitude</p>
-                          <p className="text-slate-900 dark:text-slate-100 font-mono">
+                          <p className="text-sm sm:text-base text-slate-900 dark:text-slate-100 font-mono break-all">
                             {ipData.loc ? ipData.loc : 'N/A'}
                           </p>
                         </div>
@@ -494,8 +494,8 @@ const Index = () => {
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 mt-auto border-t border-slate-200/50 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-6 text-center">
-        <p className="text-slate-600 dark:text-slate-400 text-sm">
+      <footer className="relative z-10 mt-auto border-t border-slate-200/50 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-4 sm:p-6 text-center">
+        <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">
           © 2025 IP Intel Discover | Created by{' '}
           <a 
             href="https://dohoudanielfavour.vercel.app" 
