@@ -1,73 +1,175 @@
-# Welcome to your Lovable project
 
-## Project info
+# IP Intel Discover 🌐
 
-**URL**: https://lovable.dev/projects/9f09b951-ca09-4d6a-850f-7a351a55857c
+A modern, responsive web application for discovering comprehensive network intelligence about IP addresses and domains. Built with cutting-edge web technologies to provide fast, accurate, and visually appealing IP geolocation and network information.
 
-## How can I edit this code?
+![IP Intel Discover](https://img.shields.io/badge/Status-Active-success)
+![Built with React](https://img.shields.io/badge/Built%20with-React-blue)
+![TypeScript](https://img.shields.io/badge/Language-TypeScript-blue)
+![Tailwind CSS](https://img.shields.io/badge/Styling-Tailwind%20CSS-38B2AC)
 
-There are several ways of editing your application.
+## ✨ Features
 
-**Use Lovable**
+### 🔍 IP Address Lookup
+- **Direct IP Analysis**: Enter any valid IPv4 address to get detailed information
+- **Domain Resolution**: Enter domain names (e.g., google.com) to automatically resolve to IP addresses
+- **Real-time Results**: Instant lookup with loading states and error handling
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/9f09b951-ca09-4d6a-850f-7a351a55857c) and start prompting.
+### 📍 Comprehensive Information Display
+- **Geographic Location**: City, region, country, and postal code
+- **Network Details**: ISP/Organization information and timezone
+- **Coordinates**: Precise latitude/longitude coordinates
+- **Domain Resolution Status**: Clear indication when domains are resolved to IPs
 
-Changes made via Lovable will be committed automatically to this repo.
+### 🎨 Modern User Experience
+- **Responsive Design**: Optimized for both mobile and desktop devices
+- **Dark/Light Theme**: Toggle between themes with system preference detection
+- **Animated UI**: Smooth animations and transitions powered by Framer Motion
+- **Interactive Bubbles**: Dynamic background animations for visual appeal
+- **Toast Notifications**: User-friendly feedback for all operations
 
-**Use your preferred IDE**
+### 🚀 Technical Features
+- **Fast Performance**: Built with Vite for lightning-fast development and builds
+- **Type Safety**: Full TypeScript implementation for robust code
+- **Modern Styling**: Tailwind CSS with custom gradient designs
+- **Accessibility**: Keyboard navigation and screen reader friendly
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## 🛠️ Technology Stack
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite
+- **Styling**: Tailwind CSS
+- **UI Components**: shadcn/ui
+- **Animations**: Framer Motion
+- **Icons**: Lucide React
+- **API**: IPinfo.io for IP geolocation data
+- **DNS Resolution**: Cloudflare DNS over HTTPS
 
-Follow these steps:
+## 🚀 Getting Started
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+### Prerequisites
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+- Node.js (v16 or higher)
+- npm or yarn package manager
 
-# Step 3: Install the necessary dependencies.
-npm i
+### Installation
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+1. **Clone the repository**
+   ```bash
+   git clone <YOUR_GIT_URL>
+   cd <YOUR_PROJECT_NAME>
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Start the development server**
+   ```bash
+   npm run dev
+   ```
+
+4. **Open your browser**
+   Navigate to `http://localhost:5173` to see the application running.
+
+### Building for Production
+
+```bash
+npm run build
 ```
 
-**Edit a file directly in GitHub**
+The built files will be available in the `dist` directory.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## 📱 Usage
 
-**Use GitHub Codespaces**
+### IP Address Lookup
+1. Enter a valid IPv4 address (e.g., `8.8.8.8`) in the search field
+2. Click "Lookup" or press Enter
+3. View comprehensive information about the IP address
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### Domain Resolution
+1. Enter a domain name (e.g., `google.com`) in the search field
+2. The system will automatically resolve the domain to its IP address
+3. View both the original domain and resolved IP information
 
-## What technologies are used for this project?
+### Theme Switching
+- Use the toggle switch in the header to switch between light and dark themes
+- The system will remember your preference and detect your system's theme preference
 
-This project is built with:
+## 🎯 API Integration
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+This application uses the [IPinfo.io](https://ipinfo.io) API for IP geolocation data and Cloudflare's DNS over HTTPS for domain resolution. The service provides:
 
-## How can I deploy this project?
+- Geographic location data
+- ISP and organization information
+- Timezone information
+- Coordinate data
+- Reliable domain-to-IP resolution
 
-Simply open [Lovable](https://lovable.dev/projects/9f09b951-ca09-4d6a-850f-7a351a55857c) and click on Share -> Publish.
+## 🎨 Design Features
 
-## Can I connect a custom domain to my Lovable project?
+- **Gradient Backgrounds**: Beautiful color gradients that adapt to light/dark themes
+- **Glassmorphism**: Modern frosted glass effect on cards and components
+- **Micro-interactions**: Hover effects and smooth transitions
+- **Animated Bubbles**: Dynamic background elements for visual interest
+- **Responsive Grid**: Adaptive layouts for different screen sizes
 
-Yes, you can!
+## 🔧 Configuration
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+The application works out of the box without additional configuration. However, you can customize:
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+- Theme preferences (automatically saved to localStorage)
+- API endpoints (modify the fetch URLs in the code)
+- Styling and animations (edit Tailwind classes and Framer Motion configs)
+
+## 📊 Browser Support
+
+- Chrome (recommended)
+- Firefox
+- Safari
+- Edge
+- Mobile browsers (iOS Safari, Chrome Mobile)
+
+## 🤝 Contributing
+
+This project is built with modern web standards and follows React best practices. To contribute:
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly on different devices
+5. Submit a pull request
+
+## 📄 License
+
+This project is created for educational and demonstration purposes.
+
+## 👨‍💻 Developer
+
+**Daniel Favour Dohou**
+- Portfolio: [dohoudanielfavour.vercel.app](https://dohoudanielfavour.vercel.app)
+- Built with ❤️‍🔥 using modern web technologies
+
+## 🌟 Deployment
+
+### Lovable Platform
+The easiest way to deploy is through the Lovable platform:
+1. Open your Lovable project
+2. Click "Share" → "Publish"
+3. Your app will be live instantly
+
+### Custom Domain
+You can connect a custom domain through Lovable's domain settings in Project → Settings → Domains.
+
+### Self-Hosting
+Since this is a standard React application, you can deploy it to any static hosting service:
+- Vercel
+- Netlify
+- GitHub Pages
+- AWS S3
+- Any other static hosting provider
+
+---
+
+**Discover the network intelligence behind every IP address and domain with IP Intel Discover!** 🚀
