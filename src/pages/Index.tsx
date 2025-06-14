@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, MapPin, Globe, Building, Wifi, Info, Sun, Moon, Loader2, ExternalLink } from 'lucide-react';
+import { Search, MapPin, Globe, Building, Wifi, Info, Sun, Moon, Loader2, ExternalLink, Shield, Server, Network, Eye } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 
 interface IPData {
   ip: string;
+  hostname?: string;
   city?: string;
   region?: string;
   country?: string;
@@ -17,6 +18,39 @@ interface IPData {
   loc?: string;
   timezone?: string;
   postal?: string;
+  asn?: {
+    asn: string;
+    name: string;
+    domain: string;
+    route: string;
+    type: string;
+  };
+  company?: {
+    name: string;
+    domain: string;
+    type: string;
+  };
+  privacy?: {
+    vpn: boolean;
+    proxy: boolean;
+    tor: boolean;
+    relay: boolean;
+    hosting: boolean;
+    service: string;
+  };
+  abuse?: {
+    address: string;
+    country: string;
+    email: string;
+    name: string;
+    network: string;
+    phone: string;
+  };
+  domains?: {
+    page: number;
+    total: number;
+    domains: string[];
+  };
 }
 
 interface Bubble {
@@ -162,8 +196,8 @@ const Index = () => {
         }
       }
 
-      // Now get IP information
-      const response = await fetch(`https://ipinfo.io/${targetIP}/json`);
+      // Get comprehensive IP information with additional details
+      const response = await fetch(`https://ipinfo.io/${targetIP}/json?token=`);
       
       if (!response.ok) {
         let errorMessage = 'Failed to fetch IP data. Please try again.';
@@ -175,18 +209,76 @@ const Index = () => {
         throw new Error(errorMessage);
       }
 
-      const data = await response.json();
+      const basicData = await response.json();
       
-      if (data.error) {
-        throw new Error(data.error.message || 'API error occurred');
+      if (basicData.error) {
+        throw new Error(basicData.error.message || 'API error occurred');
       }
 
-      setIpData(data);
+      // Try to get additional detailed information
+      let enhancedData = { ...basicData };
+      
+      try {
+        // Get ASN information
+        const asnResponse = await fetch(`https://ipinfo.io/${targetIP}/asn?token=`);
+        if (asnResponse.ok) {
+          const asnData = await asnResponse.json();
+          enhancedData.asn = asnData;
+        }
+      } catch (error) {
+        console.log('ASN data not available');
+      }
+
+      try {
+        // Get company information
+        const companyResponse = await fetch(`https://ipinfo.io/${targetIP}/company?token=`);
+        if (companyResponse.ok) {
+          const companyData = await companyResponse.json();
+          enhancedData.company = companyData;
+        }
+      } catch (error) {
+        console.log('Company data not available');
+      }
+
+      try {
+        // Get privacy information
+        const privacyResponse = await fetch(`https://ipinfo.io/${targetIP}/privacy?token=`);
+        if (privacyResponse.ok) {
+          const privacyData = await privacyResponse.json();
+          enhancedData.privacy = privacyData;
+        }
+      } catch (error) {
+        console.log('Privacy data not available');
+      }
+
+      try {
+        // Get abuse information
+        const abuseResponse = await fetch(`https://ipinfo.io/${targetIP}/abuse?token=`);
+        if (abuseResponse.ok) {
+          const abuseData = await abuseResponse.json();
+          enhancedData.abuse = abuseData;
+        }
+      } catch (error) {
+        console.log('Abuse data not available');
+      }
+
+      try {
+        // Get domains hosted on this IP
+        const domainsResponse = await fetch(`https://ipinfo.io/${targetIP}/domains?token=`);
+        if (domainsResponse.ok) {
+          const domainsData = await domainsResponse.json();
+          enhancedData.domains = domainsData;
+        }
+      } catch (error) {
+        console.log('Domains data not available');
+      }
+
+      setIpData(enhancedData);
       toast({
         title: "Lookup Successful",
         description: domainResolved 
-          ? `Information retrieved for ${input} (${targetIP})` 
-          : `Information retrieved for ${input}`,
+          ? `Comprehensive information retrieved for ${input} (${targetIP})` 
+          : `Comprehensive information retrieved for ${input}`,
       });
     } catch (error) {
       console.error('Error:', error);
@@ -266,7 +358,7 @@ const Index = () => {
             <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-400 bg-clip-text text-transparent">
               IP Intel Discover
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Find Information About An IP Address</p>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Comprehensive Network Intelligence Platform</p>
           </div>
         </motion.div>
         
@@ -301,11 +393,11 @@ const Index = () => {
               <CardHeader className="text-center p-4 sm:p-6">
                 <CardTitle className="text-2xl sm:text-3xl font-bold mb-2">
                   <span className="bg-gradient-to-r from-cyan-600 via-blue-600 to-teal-600 dark:from-cyan-400 dark:via-blue-400 dark:to-teal-400 bg-clip-text text-transparent">
-                    Network Intelligence Discovery
+                    Advanced Network Intelligence Discovery
                   </span>
                 </CardTitle>
                 <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 px-2">
-                  Enter an IP address or domain to reveal comprehensive network information
+                  Enter an IP address or domain to reveal comprehensive network intelligence including security, hosting, and infrastructure details
                 </p>
               </CardHeader>
               <CardContent className="space-y-4 p-4 sm:p-6 pt-0">
@@ -334,7 +426,7 @@ const Index = () => {
                     ) : (
                       <>
                         <Search className="w-4 h-4 mr-2" />
-                        Lookup
+                        Deep Scan
                       </>
                     )}
                   </Button>
@@ -359,15 +451,32 @@ const Index = () => {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <CardTitle className="flex items-center space-x-2 text-lg sm:text-xl">
                         <Info className="w-5 h-5 text-cyan-500" />
-                        <span>Analysis Results</span>
+                        <span>Intelligence Analysis Results</span>
                       </CardTitle>
-                      <Badge variant="outline" className="border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 w-fit">
-                        Active
-                      </Badge>
+                      <div className="flex gap-2 flex-wrap">
+                        <Badge variant="outline" className="border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 w-fit">
+                          Active
+                        </Badge>
+                        {ipData.privacy?.vpn && (
+                          <Badge variant="outline" className="border-orange-500 text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20">
+                            VPN
+                          </Badge>
+                        )}
+                        {ipData.privacy?.proxy && (
+                          <Badge variant="outline" className="border-red-500 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20">
+                            Proxy
+                          </Badge>
+                        )}
+                        {ipData.privacy?.hosting && (
+                          <Badge variant="outline" className="border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20">
+                            Hosting
+                          </Badge>
+                        )}
+                      </div>
                     </div>
                   </CardHeader>
                   <CardContent className="p-4 sm:p-6 pt-0">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                       <div className="space-y-2">
                         <p className="text-sm text-slate-500 dark:text-slate-400">Query Input</p>
                         <div className="flex flex-col sm:flex-row sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
@@ -385,6 +494,12 @@ const Index = () => {
                         </p>
                         <p className="text-base sm:text-lg font-mono text-blue-600 dark:text-blue-400 break-all">{ipData.ip}</p>
                       </div>
+                      {ipData.hostname && (
+                        <div className="space-y-2">
+                          <p className="text-sm text-slate-500 dark:text-slate-400">Hostname</p>
+                          <p className="text-base font-mono text-purple-600 dark:text-purple-400 break-all">{ipData.hostname}</p>
+                        </div>
+                      )}
                     </div>
                     {resolvedFromDomain && (
                       <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
@@ -397,7 +512,7 @@ const Index = () => {
                   </CardContent>
                 </Card>
 
-                {/* Detailed Information Grid */}
+                {/* Enhanced Information Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
                   {/* Location Card */}
                   <motion.div
@@ -409,7 +524,7 @@ const Index = () => {
                       <CardHeader className="pb-3 p-4 sm:p-6">
                         <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
                           <MapPin className="w-5 h-5 text-emerald-500" />
-                          <span>Location</span>
+                          <span>Geographic Location</span>
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-4 p-4 sm:p-6 pt-0">
@@ -431,11 +546,17 @@ const Index = () => {
                             <p className="text-sm sm:text-base text-slate-900 dark:text-slate-100">{ipData.postal}</p>
                           </div>
                         )}
+                        {ipData.loc && (
+                          <div className="space-y-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Coordinates</p>
+                            <p className="text-sm font-mono text-slate-900 dark:text-slate-100 break-all">{ipData.loc}</p>
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   </motion.div>
 
-                  {/* Network Card */}
+                  {/* Network & ISP Card */}
                   <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -445,7 +566,7 @@ const Index = () => {
                       <CardHeader className="pb-3 p-4 sm:p-6">
                         <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
                           <Wifi className="w-5 h-5 text-blue-500" />
-                          <span>Network</span>
+                          <span>Network & ISP</span>
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-4 p-4 sm:p-6 pt-0">
@@ -453,6 +574,30 @@ const Index = () => {
                           <p className="text-sm text-slate-500 dark:text-slate-400">Organization</p>
                           <p className="text-sm text-slate-900 dark:text-slate-100 break-words leading-relaxed">{ipData.org || 'N/A'}</p>
                         </div>
+                        {ipData.asn && (
+                          <>
+                            <div className="space-y-1">
+                              <p className="text-sm text-slate-500 dark:text-slate-400">ASN</p>
+                              <p className="text-sm font-mono text-slate-900 dark:text-slate-100">{ipData.asn.asn}</p>
+                            </div>
+                            <div className="space-y-1">
+                              <p className="text-sm text-slate-500 dark:text-slate-400">Network Name</p>
+                              <p className="text-sm text-slate-900 dark:text-slate-100 break-words">{ipData.asn.name}</p>
+                            </div>
+                            {ipData.asn.route && (
+                              <div className="space-y-1">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">Network Route</p>
+                                <p className="text-sm font-mono text-slate-900 dark:text-slate-100">{ipData.asn.route}</p>
+                              </div>
+                            )}
+                            {ipData.asn.type && (
+                              <div className="space-y-1">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">Network Type</p>
+                                <Badge variant="secondary" className="text-xs">{ipData.asn.type}</Badge>
+                              </div>
+                            )}
+                          </>
+                        )}
                         {ipData.timezone && (
                           <div className="space-y-1">
                             <p className="text-sm text-slate-500 dark:text-slate-400">Timezone</p>
@@ -463,29 +608,162 @@ const Index = () => {
                     </Card>
                   </motion.div>
 
-                  {/* Coordinates Card */}
+                  {/* Security & Privacy Card */}
                   <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.4, delay: 0.3 }}
                   >
-                    <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg hover:bg-white/90 dark:hover:bg-slate-800/90 transition-all duration-300 shadow-lg hover:shadow-xl md:col-span-2 xl:col-span-1 h-full">
+                    <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg hover:bg-white/90 dark:hover:bg-slate-800/90 transition-all duration-300 shadow-lg hover:shadow-xl h-full">
                       <CardHeader className="pb-3 p-4 sm:p-6">
                         <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
-                          <Globe className="w-5 h-5 text-teal-500" />
-                          <span>Coordinates</span>
+                          <Shield className="w-5 h-5 text-red-500" />
+                          <span>Security & Privacy</span>
                         </CardTitle>
                       </CardHeader>
-                      <CardContent className="p-4 sm:p-6 pt-0">
-                        <div className="space-y-1">
-                          <p className="text-sm text-slate-500 dark:text-slate-400">Latitude/Longitude</p>
-                          <p className="text-sm sm:text-base text-slate-900 dark:text-slate-100 font-mono break-all">
-                            {ipData.loc ? ipData.loc : 'N/A'}
-                          </p>
-                        </div>
+                      <CardContent className="space-y-4 p-4 sm:p-6 pt-0">
+                        {ipData.privacy ? (
+                          <>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div className="flex items-center space-x-2">
+                                <div className={`w-2 h-2 rounded-full ${ipData.privacy.vpn ? 'bg-orange-500' : 'bg-green-500'}`}></div>
+                                <span className="text-sm">VPN</span>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                <div className={`w-2 h-2 rounded-full ${ipData.privacy.proxy ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                                <span className="text-sm">Proxy</span>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                <div className={`w-2 h-2 rounded-full ${ipData.privacy.tor ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                                <span className="text-sm">Tor</span>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                <div className={`w-2 h-2 rounded-full ${ipData.privacy.hosting ? 'bg-blue-500' : 'bg-gray-400'}`}></div>
+                                <span className="text-sm">Hosting</span>
+                              </div>
+                            </div>
+                            {ipData.privacy.service && (
+                              <div className="space-y-1">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">Service Type</p>
+                                <Badge variant="outline">{ipData.privacy.service}</Badge>
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <p className="text-sm text-slate-500 dark:text-slate-400">Security information not available</p>
+                        )}
                       </CardContent>
                     </Card>
                   </motion.div>
+
+                  {/* Company Information Card */}
+                  {ipData.company && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.4, delay: 0.4 }}
+                    >
+                      <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg hover:bg-white/90 dark:hover:bg-slate-800/90 transition-all duration-300 shadow-lg hover:shadow-xl h-full">
+                        <CardHeader className="pb-3 p-4 sm:p-6">
+                          <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+                            <Building className="w-5 h-5 text-purple-500" />
+                            <span>Company Information</span>
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4 p-4 sm:p-6 pt-0">
+                          <div className="space-y-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Company Name</p>
+                            <p className="text-sm text-slate-900 dark:text-slate-100 break-words">{ipData.company.name}</p>
+                          </div>
+                          {ipData.company.domain && (
+                            <div className="space-y-1">
+                              <p className="text-sm text-slate-500 dark:text-slate-400">Domain</p>
+                              <p className="text-sm font-mono text-slate-900 dark:text-slate-100 break-words">{ipData.company.domain}</p>
+                            </div>
+                          )}
+                          {ipData.company.type && (
+                            <div className="space-y-1">
+                              <p className="text-sm text-slate-500 dark:text-slate-400">Type</p>
+                              <Badge variant="secondary">{ipData.company.type}</Badge>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  )}
+
+                  {/* Hosted Domains Card */}
+                  {ipData.domains && ipData.domains.domains && ipData.domains.domains.length > 0 && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.4, delay: 0.5 }}
+                    >
+                      <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg hover:bg-white/90 dark:hover:bg-slate-800/90 transition-all duration-300 shadow-lg hover:shadow-xl md:col-span-2 xl:col-span-1 h-full">
+                        <CardHeader className="pb-3 p-4 sm:p-6">
+                          <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+                            <Server className="w-5 h-5 text-teal-500" />
+                            <span>Hosted Domains</span>
+                            <Badge variant="outline" className="text-xs">
+                              {ipData.domains.total} total
+                            </Badge>
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-4 sm:p-6 pt-0">
+                          <div className="space-y-2 max-h-40 overflow-y-auto">
+                            {ipData.domains.domains.slice(0, 10).map((domain, index) => (
+                              <div key={index} className="text-sm font-mono text-slate-900 dark:text-slate-100 break-all p-2 bg-slate-50 dark:bg-slate-700/50 rounded">
+                                {domain}
+                              </div>
+                            ))}
+                            {ipData.domains.domains.length > 10 && (
+                              <p className="text-xs text-slate-500 dark:text-slate-400 pt-2">
+                                ... and {ipData.domains.domains.length - 10} more domains
+                              </p>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  )}
+
+                  {/* Abuse Contact Card */}
+                  {ipData.abuse && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.4, delay: 0.6 }}
+                    >
+                      <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg hover:bg-white/90 dark:hover:bg-slate-800/90 transition-all duration-300 shadow-lg hover:shadow-xl md:col-span-2 xl:col-span-1 h-full">
+                        <CardHeader className="pb-3 p-4 sm:p-6">
+                          <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
+                            <Network className="w-5 h-5 text-orange-500" />
+                            <span>Abuse Contact</span>
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4 p-4 sm:p-6 pt-0">
+                          {ipData.abuse.name && (
+                            <div className="space-y-1">
+                              <p className="text-sm text-slate-500 dark:text-slate-400">Contact Name</p>
+                              <p className="text-sm text-slate-900 dark:text-slate-100">{ipData.abuse.name}</p>
+                            </div>
+                          )}
+                          {ipData.abuse.email && (
+                            <div className="space-y-1">
+                              <p className="text-sm text-slate-500 dark:text-slate-400">Email</p>
+                              <p className="text-sm font-mono text-slate-900 dark:text-slate-100 break-all">{ipData.abuse.email}</p>
+                            </div>
+                          )}
+                          {ipData.abuse.network && (
+                            <div className="space-y-1">
+                              <p className="text-sm text-slate-500 dark:text-slate-400">Network</p>
+                              <p className="text-sm font-mono text-slate-900 dark:text-slate-100">{ipData.abuse.network}</p>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  )}
                 </div>
               </motion.div>
             )}
