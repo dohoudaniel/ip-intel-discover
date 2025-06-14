@@ -160,6 +160,25 @@ const Index = () => {
     return ipRegex.test(str);
   };
 
+  // Enhanced domain parsing to handle URLs with protocols
+  const extractDomainFromInput = (input: string): string => {
+    let domain = input.trim();
+    
+    // Remove protocol if present (http://, https://, ftp://, etc.)
+    domain = domain.replace(/^[a-zA-Z][a-zA-Z\d+\-\.]*:\/\//, '');
+    
+    // Remove www. prefix if present
+    domain = domain.replace(/^www\./, '');
+    
+    // Remove path, query parameters, and fragments
+    domain = domain.split('/')[0].split('?')[0].split('#')[0];
+    
+    // Remove port number if present
+    domain = domain.split(':')[0];
+    
+    return domain;
+  };
+
   const resolveDomainToIP = async (domain: string): Promise<string> => {
     try {
       // Using DNS over HTTPS with Cloudflare's API
@@ -295,21 +314,27 @@ const Index = () => {
     try {
       let targetIP = input;
       let domainResolved = false;
+      let originalDomain = input;
 
-      // Check if input is not an IP address (likely a domain)
-      if (!isValidIP(input)) {
+      // Extract clean domain from input (handles URLs with protocols)
+      const cleanDomain = extractDomainFromInput(input);
+
+      // Check if input is not an IP address (likely a domain/URL)
+      if (!isValidIP(cleanDomain)) {
         try {
-          targetIP = await resolveDomainToIP(input);
-          setResolvedFromDomain(input);
+          targetIP = await resolveDomainToIP(cleanDomain);
+          setResolvedFromDomain(originalDomain);
           domainResolved = true;
           
           toast({
             title: "Domain Resolved",
-            description: `${input} resolved to ${targetIP}`,
+            description: `${originalDomain} resolved to ${targetIP}`,
           });
         } catch (error) {
-          throw new Error(error instanceof Error ? error.message : `Unable to resolve domain "${input}"`);
+          throw new Error(error instanceof Error ? error.message : `Unable to resolve domain "${originalDomain}"`);
         }
+      } else {
+        targetIP = cleanDomain;
       }
 
       // Get comprehensive IP information with additional details
@@ -401,7 +426,7 @@ const Index = () => {
       toast({
         title: "Advanced Analysis Complete",
         description: domainResolved 
-          ? `Comprehensive intelligence report generated for ${input} (${targetIP})` 
+          ? `Comprehensive intelligence report generated for ${originalDomain} (${targetIP})` 
           : `Advanced analysis completed for ${input}`,
       });
     } catch (error) {
@@ -467,80 +492,84 @@ const Index = () => {
         ))}
       </div>
 
-      {/* Header */}
-      <header className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 sm:p-6 border-b border-slate-200/50 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm gap-4 sm:gap-0">
-        <motion.div 
-          className="flex items-center space-x-3"
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <div className="p-2 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg shadow-lg">
-            <Globe className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-400 bg-clip-text text-transparent">
-              IP Intel Discover Pro
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Advanced Network Intelligence & Threat Analysis Platform</p>
-          </div>
-        </motion.div>
-        
-        <motion.div 
-          className="flex items-center space-x-3"
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-        >
-          <div className="flex items-center space-x-2">
-            <Sun className="w-4 h-4 text-slate-600 dark:text-slate-400" />
-            <Switch
-              checked={isDark}
-              onCheckedChange={toggleTheme}
-              className="data-[state=checked]:bg-slate-700 data-[state=unchecked]:bg-slate-300"
-            />
-            <Moon className="w-4 h-4 text-slate-600 dark:text-slate-400" />
-          </div>
-        </motion.div>
+      {/* Enhanced Mobile-Friendly Header */}
+      <header className="relative z-10 flex flex-col gap-4 p-3 sm:p-4 lg:p-6 border-b border-slate-200/50 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm">
+        <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+          <motion.div 
+            className="flex items-start sm:items-center space-x-3 w-full sm:w-auto"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="flex-shrink-0 p-2 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg shadow-lg">
+              <Globe className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-lg sm:text-xl lg:text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-400 bg-clip-text text-transparent leading-tight">
+                IP Intel Discover Pro
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-tight">
+                Advanced Network Intelligence & Threat Analysis Platform
+              </p>
+            </div>
+          </motion.div>
+          
+          <motion.div 
+            className="flex items-center space-x-3 w-full sm:w-auto justify-between sm:justify-end"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            <div className="flex items-center space-x-2 bg-slate-100/80 dark:bg-slate-800/80 rounded-lg p-2">
+              <Sun className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+              <Switch
+                checked={isDark}
+                onCheckedChange={toggleTheme}
+                className="data-[state=checked]:bg-slate-700 data-[state=unchecked]:bg-slate-300"
+              />
+              <Moon className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+            </div>
+          </motion.div>
+        </div>
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 container mx-auto px-4 sm:px-6 py-6 sm:py-12 flex-grow">
+      <main className="relative z-10 container mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-12 flex-grow">
         <div className="max-w-7xl mx-auto">
-          {/* Search Section */}
+          {/* Enhanced Mobile-Friendly Search Section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg mb-6 sm:mb-8 shadow-xl">
-              <CardHeader className="text-center p-4 sm:p-6">
-                <CardTitle className="text-2xl sm:text-3xl font-bold mb-2">
+            <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg mb-4 sm:mb-6 lg:mb-8 shadow-xl">
+              <CardHeader className="text-center p-3 sm:p-4 lg:p-6">
+                <CardTitle className="text-xl sm:text-2xl lg:text-3xl font-bold mb-2">
                   <span className="bg-gradient-to-r from-cyan-600 via-blue-600 to-teal-600 dark:from-cyan-400 dark:via-blue-400 dark:to-teal-400 bg-clip-text text-transparent">
                     Professional Network Intelligence Suite
                   </span>
                 </CardTitle>
-                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 px-2">
+                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 px-2 leading-relaxed">
                   Advanced IP analysis including threat intelligence, performance metrics, security assessment, and comprehensive network profiling
                 </p>
               </CardHeader>
-              <CardContent className="space-y-4 p-4 sm:p-6 pt-0">
-                <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
-                  <div className="relative flex-1">
+              <CardContent className="space-y-4 p-3 sm:p-4 lg:p-6 pt-0">
+                <div className="flex flex-col space-y-3 sm:space-y-2">
+                  <div className="relative">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
                     <Input
                       type="text"
-                      placeholder="e.g., 8.8.8.8 or google.com"
+                      placeholder="e.g., 8.8.8.8, google.com, or https://example.com"
                       value={ipInput}
                       onChange={(e) => setIpInput(e.target.value)}
                       onKeyPress={handleKeyPress}
-                      className="pl-10 h-12 sm:h-10 text-base sm:text-sm bg-slate-50/80 dark:bg-slate-700/80 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:border-cyan-500 dark:focus:border-cyan-400"
+                      className="pl-10 h-12 sm:h-11 text-base sm:text-sm bg-slate-50/80 dark:bg-slate-700/80 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:border-cyan-500 dark:focus:border-cyan-400"
                     />
                   </div>
                   <Button
                     onClick={lookupIP}
                     disabled={isLoading}
-                    className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 dark:from-cyan-600 dark:to-blue-700 dark:hover:from-cyan-700 dark:hover:to-blue-800 h-12 sm:h-10 px-6 sm:min-w-[120px] shadow-lg text-base sm:text-sm"
+                    className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 dark:from-cyan-600 dark:to-blue-700 dark:hover:from-cyan-700 dark:hover:to-blue-800 h-12 sm:h-10 px-6 shadow-lg text-base sm:text-sm w-full sm:w-auto"
                   >
                     {isLoading ? (
                       <>
@@ -559,7 +588,7 @@ const Index = () => {
             </Card>
           </motion.div>
 
-          {/* Results Section */}
+          {/* Enhanced Mobile-Friendly Results Section */}
           <AnimatePresence>
             {ipData && (
               <motion.div
@@ -569,50 +598,52 @@ const Index = () => {
                 transition={{ duration: 0.5 }}
                 className="space-y-4 sm:space-y-6"
               >
-                {/* Header Info */}
+                {/* Enhanced Mobile-Friendly Header Info */}
                 <Card className="bg-white/80 dark:bg-slate-800/80 border-slate-200/50 dark:border-slate-700/50 backdrop-blur-lg shadow-xl">
-                  <CardHeader className="p-4 sm:p-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <CardTitle className="flex items-center space-x-2 text-lg sm:text-xl">
-                        <Info className="w-5 h-5 text-cyan-500" />
-                        <span>Professional Intelligence Report</span>
-                      </CardTitle>
-                      <div className="flex gap-2 flex-wrap">
-                        <Badge variant="outline" className="border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 w-fit">
-                          Active
-                        </Badge>
-                        {ipData.threatIntel?.isMalicious && (
-                          <Badge variant="outline" className="border-red-500 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20">
-                            Threat Detected
+                  <CardHeader className="p-3 sm:p-4 lg:p-6">
+                    <div className="flex flex-col gap-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <CardTitle className="flex items-center space-x-2 text-base sm:text-lg lg:text-xl">
+                          <Info className="w-5 h-5 text-cyan-500 flex-shrink-0" />
+                          <span>Professional Intelligence Report</span>
+                        </CardTitle>
+                        <div className="flex gap-2 flex-wrap">
+                          <Badge variant="outline" className="border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 text-xs">
+                            Active
                           </Badge>
-                        )}
-                        {ipData.privacy?.vpn && (
-                          <Badge variant="outline" className="border-orange-500 text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20">
-                            VPN
-                          </Badge>
-                        )}
-                        {ipData.privacy?.proxy && (
-                          <Badge variant="outline" className="border-red-500 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20">
-                            Proxy
-                          </Badge>
-                        )}
-                        {ipData.privacy?.hosting && (
-                          <Badge variant="outline" className="border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20">
-                            Hosting
-                          </Badge>
-                        )}
+                          {ipData.threatIntel?.isMalicious && (
+                            <Badge variant="outline" className="border-red-500 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20">
+                              Threat Detected
+                            </Badge>
+                          )}
+                          {ipData.privacy?.vpn && (
+                            <Badge variant="outline" className="border-orange-500 text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20">
+                              VPN
+                            </Badge>
+                          )}
+                          {ipData.privacy?.proxy && (
+                            <Badge variant="outline" className="border-red-500 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20">
+                              Proxy
+                            </Badge>
+                          )}
+                          {ipData.privacy?.hosting && (
+                            <Badge variant="outline" className="border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20">
+                              Hosting
+                            </Badge>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </CardHeader>
-                  <CardContent className="p-4 sm:p-6 pt-0">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                  <CardContent className="p-3 sm:p-4 lg:p-6 pt-0">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
                       <div className="space-y-2">
                         <p className="text-sm text-slate-500 dark:text-slate-400">Query Input</p>
-                        <div className="flex flex-col sm:flex-row sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
-                          <p className="text-base sm:text-lg font-mono text-cyan-600 dark:text-cyan-400 break-all">{inputUsed}</p>
+                        <div className="flex flex-col space-y-1">
+                          <p className="text-sm sm:text-base lg:text-lg font-mono text-cyan-600 dark:text-cyan-400 break-all leading-tight">{inputUsed}</p>
                           {resolvedFromDomain && (
                             <Badge variant="secondary" className="text-xs w-fit">
-                              Domain
+                              URL/Domain
                             </Badge>
                           )}
                         </div>
@@ -621,28 +652,28 @@ const Index = () => {
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                           {resolvedFromDomain ? 'Resolved IP' : 'IP Address'}
                         </p>
-                        <p className="text-base sm:text-lg font-mono text-blue-600 dark:text-blue-400 break-all">{ipData.ip}</p>
+                        <p className="text-sm sm:text-base lg:text-lg font-mono text-blue-600 dark:text-blue-400 break-all leading-tight">{ipData.ip}</p>
                       </div>
                       {ipData.hostname && (
                         <div className="space-y-2">
                           <p className="text-sm text-slate-500 dark:text-slate-400">Hostname</p>
-                          <p className="text-base font-mono text-purple-600 dark:text-purple-400 break-all">{ipData.hostname}</p>
+                          <p className="text-sm sm:text-base font-mono text-purple-600 dark:text-purple-400 break-all leading-tight">{ipData.hostname}</p>
                         </div>
                       )}
                     </div>
                     {resolvedFromDomain && (
                       <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                        <p className="text-sm text-blue-700 dark:text-blue-300 break-words">
-                          <Globe className="w-4 h-4 inline mr-1" />
-                          Domain "{resolvedFromDomain}" successfully resolved to IP address {ipData.ip}
+                        <p className="text-sm text-blue-700 dark:text-blue-300 break-words leading-relaxed">
+                          <Globe className="w-4 h-4 inline mr-1 flex-shrink-0" />
+                          URL/Domain "{resolvedFromDomain}" successfully resolved to IP address {ipData.ip}
                         </p>
                       </div>
                     )}
                   </CardContent>
                 </Card>
 
-                {/* Enhanced Information Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+                {/* Enhanced Mobile-Friendly Information Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
                   {/* Threat Intelligence Card */}
                   {ipData.threatIntel && (
                     <motion.div
@@ -1145,8 +1176,8 @@ const Index = () => {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 mt-auto border-t border-slate-200/50 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-4 sm:p-6 text-center">
+      {/* Enhanced Mobile-Friendly Footer */}
+      <footer className="relative z-10 mt-auto border-t border-slate-200/50 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-3 sm:p-4 lg:p-6 text-center">
         <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">
           © 2025 IP Intel Discover Pro | Created by{' '}
           <a 
@@ -1156,7 +1187,7 @@ const Index = () => {
             className="text-cyan-600 dark:text-cyan-400 font-medium hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-200 underline inline-flex items-center gap-1"
           >
             Daniel Favour Dohou
-            <ExternalLink className="w-3 h-3" />
+            <ExternalLink className="w-3 h-3 flex-shrink-0" />
           </a> | 
           Built with ❤️‍🔥 using advanced intelligence algorithms
         </p>
