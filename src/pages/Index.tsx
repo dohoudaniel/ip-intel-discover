@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, MapPin, Globe, Building, Wifi, Info, Sun, Moon, Loader2 } from 'lucide-react';
+import { Search, MapPin, Globe, Building, Wifi, Info, Sun, Moon, Loader2, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,6 +34,7 @@ const Index = () => {
   const [ipData, setIpData] = useState<IPData | null>(null);
   const [isDark, setIsDark] = useState(false);
   const [inputUsed, setInputUsed] = useState('');
+  const [resolvedFromDomain, setResolvedFromDomain] = useState<string | null>(null);
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const { toast } = useToast();
 
@@ -82,6 +83,49 @@ const Index = () => {
     }
   };
 
+  const isValidIP = (str: string) => {
+    const ipRegex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+    return ipRegex.test(str);
+  };
+
+  const resolveDomainToIP = async (domain: string): Promise<string> => {
+    try {
+      // Using DNS over HTTPS with Cloudflare's API
+      const response = await fetch(`https://cloudflare-dns.com/dns-query?name=${domain}&type=A`, {
+        headers: {
+          'Accept': 'application/dns-json'
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('DNS resolution failed');
+      }
+      
+      const data = await response.json();
+      
+      if (data.Answer && data.Answer.length > 0) {
+        // Return the first A record
+        const aRecord = data.Answer.find((record: any) => record.type === 1);
+        if (aRecord) {
+          return aRecord.data;
+        }
+      }
+      
+      throw new Error('No IP address found for domain');
+    } catch (error) {
+      // Fallback: try to get IP info directly from ipinfo.io which can handle domains
+      const response = await fetch(`https://ipinfo.io/${domain}/json`);
+      if (!response.ok) {
+        throw new Error(`Unable to resolve domain "${domain}" to an IP address`);
+      }
+      const data = await response.json();
+      if (data.ip) {
+        return data.ip;
+      }
+      throw new Error(`Unable to resolve domain "${domain}" to an IP address`);
+    }
+  };
+
   const lookupIP = async () => {
     const input = ipInput.trim();
     
@@ -96,14 +140,35 @@ const Index = () => {
 
     setIsLoading(true);
     setInputUsed(input);
+    setResolvedFromDomain(null);
 
     try {
-      const response = await fetch(`https://ipinfo.io/${input}/json`);
+      let targetIP = input;
+      let domainResolved = false;
+
+      // Check if input is not an IP address (likely a domain)
+      if (!isValidIP(input)) {
+        try {
+          targetIP = await resolveDomainToIP(input);
+          setResolvedFromDomain(input);
+          domainResolved = true;
+          
+          toast({
+            title: "Domain Resolved",
+            description: `${input} resolved to ${targetIP}`,
+          });
+        } catch (error) {
+          throw new Error(error instanceof Error ? error.message : `Unable to resolve domain "${input}"`);
+        }
+      }
+
+      // Now get IP information
+      const response = await fetch(`https://ipinfo.io/${targetIP}/json`);
       
       if (!response.ok) {
-        let errorMessage = 'Failed to fetch data. Please try again.';
+        let errorMessage = 'Failed to fetch IP data. Please try again.';
         if (response.status === 404) {
-          errorMessage = `No information found for "${input}". Please check the address and try again.`;
+          errorMessage = `No information found for "${targetIP}". Please check the address and try again.`;
         } else if (response.status === 429) {
           errorMessage = 'Rate limit exceeded. Please try again later.';
         }
@@ -119,7 +184,9 @@ const Index = () => {
       setIpData(data);
       toast({
         title: "Lookup Successful",
-        description: `Information retrieved for ${input}`,
+        description: domainResolved 
+          ? `Information retrieved for ${input} (${targetIP})` 
+          : `Information retrieved for ${input}`,
       });
     } catch (error) {
       console.error('Error:', error);
@@ -129,6 +196,7 @@ const Index = () => {
         variant: "destructive",
       });
       setIpData(null);
+      setResolvedFromDomain(null);
     } finally {
       setIsLoading(false);
     }
@@ -302,13 +370,30 @@ const Index = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <p className="text-sm text-slate-500 dark:text-slate-400">Query Input</p>
-                        <p className="text-lg font-mono text-cyan-600 dark:text-cyan-400">{inputUsed}</p>
+                        <div className="flex items-center space-x-2">
+                          <p className="text-lg font-mono text-cyan-600 dark:text-cyan-400">{inputUsed}</p>
+                          {resolvedFromDomain && (
+                            <Badge variant="secondary" className="text-xs">
+                              Domain
+                            </Badge>
+                          )}
+                        </div>
                       </div>
                       <div>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">Resolved IP</p>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                          {resolvedFromDomain ? 'Resolved IP' : 'IP Address'}
+                        </p>
                         <p className="text-lg font-mono text-blue-600 dark:text-blue-400">{ipData.ip}</p>
                       </div>
                     </div>
+                    {resolvedFromDomain && (
+                      <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                        <p className="text-sm text-blue-700 dark:text-blue-300">
+                          <Globe className="w-4 h-4 inline mr-1" />
+                          Domain "{resolvedFromDomain}" successfully resolved to IP address {ipData.ip}
+                        </p>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
 
@@ -416,9 +501,10 @@ const Index = () => {
             href="https://dohoudanielfavour.vercel.app" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="text-cyan-600 dark:text-cyan-400 font-medium hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-200 underline"
+            className="text-cyan-600 dark:text-cyan-400 font-medium hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-200 underline inline-flex items-center gap-1"
           >
             Daniel Favour Dohou
+            <ExternalLink className="w-3 h-3" />
           </a> | 
           Built with ❤️‍🔥 using modern web technologies
         </p>
